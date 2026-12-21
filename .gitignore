@@ -1,0 +1,19 @@
+# Local IDE / AI assistant configs
+.qodo/
+.vscode/
+.idea/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Local working directories & large binary caches
+work/
+work_long/
+waste_aug/
+waste_long/
+cache/
+*.npy
+*.h5
+*.keras
