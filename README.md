@@ -2,7 +2,7 @@
 
 Official experimental code and reproducibility pipeline for the manuscript:
 
-> **Analyzing the Impact of Data Leakage and Geometric Augmentation on Waste Image Classification Using Group-Level Splitting and EfficientNetB0**  
+> **Data Leakage and Geometric Augmentation in Waste Image Classification Using EfficientNetB0**  
 > Muhammad Rasyid, Dimas Elang Satria, Awang Harsa Kridalaksana, Ummul Hairah\*, and Anindita Septiarini  
 > *Department of Informatics, Faculty of Engineering, Universitas Mulawarman, Samarinda, Indonesia*
 
@@ -16,7 +16,7 @@ This repository provides a **non-destructive, fully reproducible experimental fr
 
 1. **Audit dataset integrity** via MD5 cryptographic hashing (detecting exact duplicates and cross-class label conflicts) and consolidate object folders sharing identical files via Union-Find (`148` object folders → `147` independent groups).
 2. **Partition data under dual 4-fold × 3-seed protocols** (`image` via `StratifiedKFold` vs. leakage-free `group` via `StratifiedGroupKFold`, with matching inner 15% validation splits) verified by programmatic zero-leakage assertions.
-3. **Evaluate data augmentation strategies** (`A0` unaugmented baseline, `A1` geometric, `A2` photometric, `A3` combined) using two-stage transfer learning on ImageNet-pretrained **EfficientNetB0** (`96` primary runs), alongside a **per-operation geometric ablation study** (`72` runs) and an **extended 40-epoch training budget sensitivity analysis**.
+3. **Evaluate data augmentation strategies** (`A0` unaugmented baseline, `A1` geometric, `A2` photometric, `A3` combined) using two-stage transfer learning on ImageNet-pretrained **EfficientNetB0** (`96` primary runs), alongside a **per-operation geometric ablation study** (`72` runs) and an **extended 40-epoch fine-tuning sensitivity analysis** (`48` completed runs across 12 paired runs and 3 complete seeds per cell).
 4. **Perform cluster-aware statistical inference** using paired **object-level cluster bootstrap** (B = 2,000 resamples at the physical object-group level), Holm step-down multiple-testing correction, and paired Wilcoxon signed-rank / Friedman tests.
 
 ---
@@ -38,7 +38,8 @@ waste-augmentation-leakage-eval/
     ├── 01_main_experiment_part1.ipynb
     ├── 02_main_experiment_part2.ipynb
     ├── 03_ablation_study.ipynb
-    └── 04_sensitivity_40epochs.ipynb
+    ├── 04_sensitivity_40epochs.ipynb
+    └── 05_sensitivity_40epochs_complete.ipynb
 ```
 
 | Script | Purpose | Requires TensorFlow / GPU |
@@ -140,7 +141,7 @@ Generated outputs in `$WORK_DIR/analysis/`:
 - `per_class_pooled.csv` — Pooled per-class F1-scores across material categories.
 - Figures: `augmentation_performance_summary.png`, `best_group_confusion_matrix.png`, `best_run_learning_curves.png`.
 
-### 5. Extended Training Budget Sensitivity Analysis (40 Fine-Tuning Epochs)
+### 5. Extended Fine-Tuning Sensitivity Analysis (40 Epochs, lr = 1e-4, 48 Runs)
 
 ```bash
 mkdir -p ./work_long
