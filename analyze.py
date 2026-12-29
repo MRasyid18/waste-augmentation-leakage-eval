@@ -26,7 +26,7 @@ from scipy import stats
 
 from common import CLASSES, CLASS_TO_ID, N_CLASSES, confusion, load_json, metrics_from_cm
 
-ORDER = ["A0", "A1", "A2", "A3"]
+ORDER = ["A0", "A1", "A1_constant", "A1_reflect", "A2", "A3"]
 
 
 def sort_strategies(names):
@@ -251,6 +251,8 @@ def main():
         f1 = metrics_from_cm(cm)["per_class_f1"]
         prow.append(dict(protocol=proto, strategy=s, **{f"f1_{c}": f1[i] for i, c in enumerate(CLASSES)}))
     pd.DataFrame(prow).to_csv(out / "per_class_pooled.csv", index=False)
+    print("\n== Per-class pooled F1 ==")
+    print(pd.DataFrame(prow).round(4).to_string(index=False))
 
     # ---- 5. gambar
     import matplotlib

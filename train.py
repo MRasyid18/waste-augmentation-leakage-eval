@@ -49,6 +49,9 @@ STRATEGIES = {
     # --- ablasi fotometrik, satu operasi
     "P_bright": dict(bright=0.20),
     "P_contrast": dict(contrast=0.20),
+    # --- mitigasi padding mode pada A1 (Tahap 1 Jalur Kuat)
+    "A1_constant": dict(GEO, fill_mode="constant", fill_value=0.0),
+    "A1_reflect": dict(GEO, fill_mode="reflect"),
     # --- varian khusus foto dari atas (rotasi penuh + flip horizontal & vertikal)
     "A1_topdown": dict(flip="horizontal_and_vertical", rot=180, zoom=0.15, trans=0.10),
     "A3_topdown": dict(flip="horizontal_and_vertical", rot=180, zoom=0.15, trans=0.10, **PHOTO),
@@ -58,14 +61,18 @@ STRATEGIES = {
 def augmentation_layers(cfg: dict, layers) -> list:
     """Bangun daftar layer augmentation dari konfigurasi. `layers` = keras.layers."""
     out = []
+    fill_mode = cfg.get("fill_mode", "nearest")
+    fill_kw = {"fill_mode": fill_mode}
+    if fill_mode == "constant":
+        fill_kw["fill_value"] = float(cfg.get("fill_value", 0.0))
     if "flip" in cfg:
         out.append(layers.RandomFlip(cfg["flip"]))
     if "rot" in cfg:  # factor = fraksi dari 2*pi  ->  rot/360
-        out.append(layers.RandomRotation(cfg["rot"] / 360.0, fill_mode="nearest"))
+        out.append(layers.RandomRotation(cfg["rot"] / 360.0, **fill_kw))
     if "zoom" in cfg:
-        out.append(layers.RandomZoom(cfg["zoom"], cfg["zoom"], fill_mode="nearest"))
+        out.append(layers.RandomZoom(cfg["zoom"], cfg["zoom"], **fill_kw))
     if "trans" in cfg:
-        out.append(layers.RandomTranslation(cfg["trans"], cfg["trans"], fill_mode="nearest"))
+        out.append(layers.RandomTranslation(cfg["trans"], cfg["trans"], **fill_kw))
     if "bright" in cfg:  # input gambar berskala 0-255
         out.append(layers.RandomBrightness(cfg["bright"], value_range=(0, 255)))
     if "contrast" in cfg:
@@ -73,8 +80,11 @@ def augmentation_layers(cfg: dict, layers) -> list:
     return out
 
 
+BACKBONES = ("efficientnetb0", "mobilenetv2", "resnet50v2")
+
+
 # ------------------------------------------------------------------------- model (TF)
-def build_model(strategy_cfg: dict, weights, dropout: float):
+def build_model(strategy_cfg: dict, weights, dropout: float, backbone: str = "efficientnetb0"):
     from tensorflow import keras
 
     L = keras.layers
@@ -82,9 +92,24 @@ def build_model(strategy_cfg: dict, weights, dropout: float):
     x = inputs
     for layer in augmentation_layers(strategy_cfg, L):
         x = layer(x)
-    # EfficientNetB0 Keras memuat preprocessing sendiri dan mengharapkan input 0-255
-    base = keras.applications.EfficientNetB0(
-        include_top=False, weights=weights, input_shape=(IMG_SIZE, IMG_SIZE, 3))
+
+    if backbone == "efficientnetb0":
+        # EfficientNetB0 Keras memuat preprocessing internal dan mengharapkan input 0-255
+        base = keras.applications.EfficientNetB0(
+            include_top=False, weights=weights, input_shape=(IMG_SIZE, IMG_SIZE, 3))
+    elif backbone == "mobilenetv2":
+        # MobileNetV2 mengharapkan [-1, 1] dalam kanal RGB (stateless in-graph -> bebas normalization leakage)
+        x = L.Rescaling(1.0 / 127.5, offset=-1.0)(x)
+        base = keras.applications.MobileNetV2(
+            include_top=False, weights=weights, input_shape=(IMG_SIZE, IMG_SIZE, 3))
+    elif backbone == "resnet50v2":
+        # ResNet50V2 mengharapkan [-1, 1] dalam kanal RGB (stateless in-graph -> bebas normalization leakage)
+        x = L.Rescaling(1.0 / 127.5, offset=-1.0)(x)
+        base = keras.applications.ResNet50V2(
+            include_top=False, weights=weights, input_shape=(IMG_SIZE, IMG_SIZE, 3))
+    else:
+        raise ValueError(f"Backbone tidak dikenal: {backbone}. Pilihan: {BACKBONES}")
+
     base.trainable = False
     x = base(x, training=False)  # BatchNorm selalu mode inferensi (beku)
     x = L.GlobalAveragePooling2D()(x)
@@ -135,7 +160,7 @@ def run_real(X, y, split, strategy, seed, fold, args):
     test_ds = make_ds(X, y, te, args.batch, False, seed)
 
     weights = None if str(args.weights).lower() == "none" else args.weights
-    model, base = build_model(STRATEGIES[strategy], weights, args.dropout)
+    model, base = build_model(STRATEGIES[strategy], weights, args.dropout, backbone=args.backbone)
     cb = keras.callbacks
     t0 = time.perf_counter()
 
@@ -185,6 +210,8 @@ def run_fake(y, split, protocol, strategy, seed, fold):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--work_dir", default="./work", help="Folder keluaran make_manifest.py")
+    ap.add_argument("--backbone", default="efficientnetb0", choices=list(BACKBONES),
+                    help="Arsitektur CNN (default: efficientnetb0)")
     ap.add_argument("--protocols", nargs="+", default=["image", "group"], choices=["image", "group"])
     ap.add_argument("--strategies", nargs="+", default=["A0", "A1", "A2", "A3"], choices=list(STRATEGIES))
     ap.add_argument("--seeds", type=int, nargs="+", default=None, help="Default: semua seed di config.json")
@@ -243,7 +270,7 @@ def main():
         cm = confusion(y[te], y_pred)
         m = metrics_from_cm(cm)
         n_ep = res["epochs_warm"] + res["epochs_ft"]
-        record = dict(run_id=run_id, protocol=protocol, strategy=strategy, seed=seed, fold=fold,
+        record = dict(run_id=run_id, backbone=args.backbone, protocol=protocol, strategy=strategy, seed=seed, fold=fold,
                       n_train=len(split["train"]), n_val=len(split["val"]), n_test=len(te),
                       augmentation=STRATEGIES[strategy], confusion=cm.astype(int).tolist(),
                       epochs_warm=res["epochs_warm"], epochs_ft=res["epochs_ft"],

@@ -27,8 +27,9 @@ This repository provides a **non-destructive, fully reproducible experimental fr
 waste-augmentation-leakage-eval/
 ├── common.py                   # Shared constants, aspect-preserving letterbox (224x224), disk cache, metrics
 ├── make_manifest.py            # Step 1: MD5 audit, Union-Find object grouping, split manifests & leakage assertions
-├── train.py                    # Step 2: Two-stage EfficientNetB0 training, augmentation & ablation, resumable runs
+├── train.py                    # Step 2: Two-stage transfer learning (EfficientNetB0/MobileNetV2/ResNet50V2), augmentation & ablation
 ├── analyze.py                  # Step 3: Pooled Macro-F1, object-level cluster bootstrap (B=2000), plots & CSVs
+├── gradcam_viz.py              # Step 4: Grad-CAM visual attribution across protocols & padding modes
 ├── augmentation_examples.py    # Visual comparison grid generator for augmentation strategies (A0–A3)
 ├── requirements.txt            # Python package dependencies
 ├── LICENSE                     # MIT License
@@ -39,15 +40,19 @@ waste-augmentation-leakage-eval/
     ├── 02_main_experiment_part2.ipynb
     ├── 03_ablation_study.ipynb
     ├── 04_sensitivity_40epochs.ipynb
-    └── 05_sensitivity_40epochs_complete.ipynb
+    ├── 05_sensitivity_40epochs_complete.ipynb
+    ├── 06_padding_mode_mitigation.ipynb
+    ├── 07_cross_arch_mobilenetv2.ipynb
+    └── 08_cross_arch_resnet50v2_and_gradcam.ipynb
 ```
 
 | Script | Purpose | Requires TensorFlow / GPU |
 | :--- | :--- | :---: |
 | `common.py` | Dataset discovery, median-border letterbox padding (`224×224`), `.npy` cache, confusion-matrix metrics | No |
 | `make_manifest.py` | Non-destructive MD5 audit, Union-Find group merging, 4-fold × 3-seed split generation, zero-leakage assertions | No |
-| `train.py` | Two-stage `EfficientNetB0` transfer learning (warm-up + top-25% fine-tuning with frozen `BatchNorm`), resumable runs | Yes (except `--dry_run`) |
+| `train.py` | Two-stage transfer learning (`--backbone efficientnetb0 \| mobilenetv2 \| resnet50v2`), augmentation, padding mitigation (`A1_constant`, `A1_reflect`), ablation | Yes (except `--dry_run`) |
 | `analyze.py` | Inter-run summaries, paired Wilcoxon/Friedman + Holm correction, object-level cluster bootstrap, figures | No |
+| `gradcam_viz.py` | Leak-free Grad-CAM comparison across `Per-Image A0`, `Per-Object A0`, `A1 (nearest)`, and `A1_constant` | Yes |
 | `augmentation_examples.py` | Generates a 300-DPI 4×4 visual comparison grid of strategies `A0`–`A3` (`Figure 2`) | Yes |
 
 ---
