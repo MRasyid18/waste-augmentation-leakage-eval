@@ -1,0 +1,135 @@
+{
+  "backbone": "efficientnetb0",
+  "seed": 0,
+  "fold": 0,
+  "samples": [
+    {
+      "idx": 160,
+      "true_class": "Glass",
+      "path": "kaca/botol_kaca_berwarna/Botol_hijau/botol_kaca_berwarna_0040.jpg",
+      "obj": "Botol_hijau",
+      "models": {
+        "Per-Image A0": {
+          "pred_class": "Glass",
+          "pred_prob": 0.9744,
+          "true_prob": 0.9744,
+          "correct": true
+        },
+        "Per-Object A0": {
+          "pred_class": "Paper",
+          "pred_prob": 0.9755,
+          "true_prob": 0.005,
+          "correct": false
+        },
+        "Per-Object A1 (Nearest)": {
+          "pred_class": "Paper",
+          "pred_prob": 0.8764,
+          "true_prob": 0.0672,
+          "correct": false
+        },
+        "Per-Object A1 (Constant)": {
+          "pred_class": "Paper",
+          "pred_prob": 0.4765,
+          "true_prob": 0.2486,
+          "correct": false
+        }
+      }
+    },
+    {
+      "idx": 782,
+      "true_class": "Paper",
+      "path": "kertas/kertas_map/Amplop_Coklat/kertas_map_0002.jpg",
+      "obj": "Amplop_Coklat",
+      "models": {
+        "Per-Image A0": {
+          "pred_class": "Paper",
+          "pred_prob": 1.0,
+          "true_prob": 1.0,
+          "correct": true
+        },
+        "Per-Object A0": {
+          "pred_class": "Paper",
+          "pred_prob": 0.9998,
+          "true_prob": 0.9998,
+          "correct": true
+        },
+        "Per-Object A1 (Nearest)": {
+          "pred_class": "Paper",
+          "pred_prob": 0.9992,
+          "true_prob": 0.9992,
+          "correct": true
+        },
+        "Per-Object A1 (Constant)": {
+          "pred_class": "Paper",
+          "pred_prob": 0.994,
+          "true_prob": 0.994,
+          "correct": true
+        }
+      }
+    },
+    {
+      "idx": 1393,
+      "true_class": "Metal",
+      "path": "logam/kaleng_logam/Kaleng_Nescafe_Kitkat/kaleng_logam_0052.jpg",
+      "obj": "Kaleng_Nescafe_Kitkat",
+      "models": {
+        "Per-Image A0": {
+          "pred_class": "Metal",
+          "pred_prob": 0.9544,
+          "true_prob": 0.9544,
+          "correct": true
+        },
+        "Per-Object A0": {
+          "pred_class": "Glass",
+          "pred_prob": 0.8494,
+          "true_prob": 0.0687,
+          "correct": false
+        },
+        "Per-Object A1 (Nearest)": {
+          "pred_class": "Glass",
+          "pred_prob": 0.6019,
+          "true_prob": 0.2818,
+          "correct": false
+        },
+        "Per-Object A1 (Constant)": {
+          "pred_class": "Metal",
+          "pred_prob": 0.3938,
+          "true_prob": 0.3938,
+          "correct": true
+        }
+      }
+    },
+    {
+      "idx": 2191,
+      "true_class": "Plastic",
+      "path": "plastik/botol_plastik_pet/Botol_Orange_water/botol_plastik_pet_0155.jpg",
+      "obj": "Botol_Orange_water",
+      "models": {
+        "Per-Image A0": {
+          "pred_class": "Plastic",
+          "pred_prob": 0.9481,
+          "true_prob": 0.9481,
+          "correct": true
+        },
+        "Per-Object A0": {
+          "pred_class": "Plastic",
+          "pred_prob": 0.8453,
+          "true_prob": 0.8453,
+          "correct": true
+        },
+        "Per-Object A1 (Nearest)": {
+          "pred_class": "Paper",
+          "pred_prob": 0.4479,
+          "true_prob": 0.283,
+          "correct": false
+        },
+        "Per-Object A1 (Constant)": {
+          "pred_class": "Plastic",
+          "pred_prob": 0.3525,
+          "true_prob": 0.3525,
+          "correct": true
+        }
+      }
+    }
+  ]
+}

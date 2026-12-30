@@ -2,7 +2,7 @@
 
 Official experimental code and reproducibility pipeline for the manuscript:
 
-> **Data Leakage and Geometric Augmentation in Waste Image Classification Using EfficientNetB0**  
+> **Cross-architecture evaluation of data leakage and geometric augmentation in multi-view waste image classification**  
 > Muhammad Rasyid, Dimas Elang Satria, Awang Harsa Kridalaksana, Ummul Hairah\*, and Anindita Septiarini  
 > *Department of Informatics, Faculty of Engineering, Universitas Mulawarman, Samarinda, Indonesia*
 
@@ -16,7 +16,7 @@ This repository provides a **non-destructive, fully reproducible experimental fr
 
 1. **Audit dataset integrity** via MD5 cryptographic hashing (detecting exact duplicates and cross-class label conflicts) and consolidate object folders sharing identical files via Union-Find (`148` object folders → `147` independent groups).
 2. **Partition data under dual 4-fold × 3-seed protocols** (`image` via `StratifiedKFold` vs. leakage-free `group` via `StratifiedGroupKFold`, with matching inner 15% validation splits) verified by programmatic zero-leakage assertions.
-3. **Evaluate data augmentation strategies** (`A0` unaugmented baseline, `A1` geometric, `A2` photometric, `A3` combined) using two-stage transfer learning on ImageNet-pretrained **EfficientNetB0** (`96` primary runs), alongside a **per-operation geometric ablation study** (`72` runs) and an **extended 40-epoch fine-tuning sensitivity analysis** (`48` completed runs across 12 paired runs and 3 complete seeds per cell).
+3. **Evaluate data augmentation strategies across three CNN families** (`A0` unaugmented baseline, `A1` geometric, `A2` photometric, `A3` combined) using two-stage transfer learning on ImageNet-pretrained **EfficientNetB0** (`96` primary + `72` single-operation ablation + `24` border-padding mitigation [`A1_constant`, `A1_reflect`] + `48` extended 40-epoch convergence runs), **MobileNetV2** (`96` runs), and **ResNet50V2** (`48` runs) — **384 controlled runs total** — complemented by **Grad-CAM visual attribution** (`results_gradcam/`).
 4. **Perform cluster-aware statistical inference** using paired **object-level cluster bootstrap** (B = 2,000 resamples at the physical object-group level), Holm step-down multiple-testing correction, and paired Wilcoxon signed-rank / Friedman tests.
 
 ---
